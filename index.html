@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GMDC Mineral &amp; Energy Challenge | Fueling the Growth</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231E1811'/%3E%3Cpath d='M8 28L16 14L23 22L28 16L32 28H8Z' fill='%23D5B074'/%3E%3Cpath d='M25 8V22' stroke='%2369C200' stroke-width='2.2'/%3E%3Ccircle cx='25' cy='8' r='2.5' fill='%2369C200'/%3E%3C/svg%3E" />
+  <meta name="description" content="Official-inspired KBC-style interactive corporate quiz for Gujarat Mineral Development Corporation Ltd (gmdcltd.com)." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom GMDC × KBC Theme Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- SheetJS (xlsx) CDN for hidden organizer Excel export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+</head>
+<body class="studio-bg stage-spotlights min-h-screen flex flex-col relative selection:bg-[#69C200] selection:text-[#0E1803]">
+
+  <canvas id="ambient-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-75"></canvas>
+
+  <!-- Signature Translucent #d0a76c / #756145 / #69C200 Waves (matching gmdcltd.com hero banner!) -->
+  <svg class="earth-waves" viewBox="0 0 1440 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M0,78 C240,148 480,18 760,92 C1020,160 1240,42 1440,86 L1440,180 L0,180 Z" fill="rgba(208,167,108,0.28)" />
+    <path d="M0,118 C280,58 560,168 880,104 C1140,52 1320,132 1440,112 L1440,180 L0,180 Z" fill="rgba(117,97,69,0.24)" />
+    <path d="M0,146 C360,112 720,178 1080,132 C1260,110 1370,146 1440,140 L1440,180 L0,180 Z" fill="rgba(105,194,0,0.16)" />
+  </svg>
+
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+  <div id="toast-container" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex flex-col items-center gap-2 px-4 w-full max-w-md"></div>
+
+  <!-- CLEAN PLAYER HEADER (No Admin button shown anywhere to players!) -->
+  <header class="relative z-30 w-full border-b border-[#d0a76c] bg-[#756145] backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[70px] flex items-center justify-between gap-3">
+      <button id="header-brand-btn" type="button" class="flex items-center gap-3 text-left group focus:outline-none rounded-xl p-1 -ml-1 transition-all cursor-pointer" aria-label="Return to Welcome">
+        <div class="w-11 h-11 rounded-xl bg-white shadow-md ring-2 ring-[#d0a76c] flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-[1.04] transition-transform">
+          <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="40" rx="6" stroke="#756145" stroke-width="1.6" fill="#FFFFFF"/>
+            <line x1="34" y1="12" x2="34" y2="27" stroke="#69C200" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M34 12L29.5 9M34 12L38.5 9.5M34 12L34 17.5" stroke="#69C200" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M7 29L15 21L21 26L27 20L32 25L41 29H7Z" fill="#756145"/>
+            <path d="M10 28L18 14L25 18L22 22" stroke="#2a2116" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="8" y="25.5" width="7" height="3.2" rx="1" fill="#2a2116"/>
+            <rect x="4" y="30.5" width="40" height="13.5" fill="#756145"/>
+            <text x="24" y="40.5" text-anchor="middle" fill="#FFFFFF" font-family="Outfit, sans-serif" font-weight="900" font-size="9.5" letter-spacing="0.8">GMDC</text>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-black text-white tracking-wide text-base sm:text-lg leading-none">GMDC</span>
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-[0.14em] px-2 py-0.5 rounded-full bg-[#69C200] text-[#101b03]">Fueling the Growth</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-[#f5ebd9] truncate leading-tight mt-0.5">Gujarat Mineral Development Corporation Ltd.</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="header-leaderboard-btn" type="button" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/15 hover:bg-white/25 border border-[#d0a76c] text-xs font-semibold text-white transition-all cursor-pointer" title="View Live Leaderboard">
+          <span class="inline-flex text-[#f5ebd9]" data-icon="trophy"></span>
+          <span class="tabular-nums"><strong id="header-player-count" class="text-white">0</strong><span class="hidden sm:inline text-[#f5ebd9]"> Played</span></span>
+        </button>
+
+        <button id="sound-toggle-btn" type="button" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[#3f3323]/85 hover:bg-[#2a2116] border border-[#d0a76c] text-xs font-semibold text-white transition-all cursor-pointer" aria-label="Toggle Sound Effects">
+          <span id="sound-icon-slot" class="inline-flex"></span>
+          <span id="sound-label" class="hidden sm:inline">Sound On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-5 flex flex-col justify-center">
+
+    <!-- SCREEN 1: WELCOME & TOUCH KEYPAD -->
+    <section id="screen-welcome" class="screen active visible w-full" aria-label="Welcome and Challenger Registration">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-3">
+          <div class="hero-kicker inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#69C200] shadow-[0_0_8px_#69C200]"></span>
+            A Government of Gujarat Enterprise &bull; Est. 1963
+          </div>
+          <h1 class="hero-title font-display font-black text-3xl sm:text-[42px] tracking-[-0.025em] leading-[1.06]">
+            Mineral &amp; Energy <span class="gmdc-green-glow">Challenge</span>
+          </h1>
+          <p class="hero-subtitle text-xs sm:text-sm mt-1 tracking-wide">
+            &ldquo;Growth that Touches Lives&rdquo; &bull; 10 Questions &bull; 3 Lifelines &bull; 10,000 Points
+          </p>
+        </div>
+
+        <div class="bronze-glass rounded-3xl overflow-hidden">
+          <div class="h-1 gold-rule w-full"></div>
+          <div class="p-4 sm:p-5">
+            <!-- VGGS 2027 • Critical Minerals Spotlight -->
+            <div class="mb-3 rounded-2xl bg-[#1f1810]/65 border border-[#69C200]/45 px-3.5 py-2 flex items-start sm:items-center gap-2.5 shadow-[inset_0_1px_0_rgba(245,235,217,0.1)]">
+              <span class="shrink-0 mt-0.5 sm:mt-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#69C200] text-[#101b03] font-display font-black text-[9.5px] uppercase tracking-wider whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#101b03]"></span>
+                VGGS 2027
+              </span>
+              <p class="text-[11px] sm:text-xs text-[#f5ebd9] leading-snug min-w-0">
+                <strong class="text-[#d0a76c]">Critical Minerals Spotlight:</strong>
+                Official Emerging Sector alongside EVs, Semiconductors &amp; Green Energy &mdash; anchored by GMDC&rsquo;s <strong class="text-white">Ambadungar REE project</strong> (Chhota Udepur) &amp; downstream rare-earth oxide processing.
+              </p>
+            </div>
+
+            <div class="mb-2.5">
+              <div class="flex items-center justify-between mb-1 px-1">
+                <label for="player-name-hidden" class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D5B074] flex items-center gap-1.5">
+                  <span class="inline-flex text-[#69C200]" data-icon="user"></span>
+                  Challenger Nameplate
+                </label>
+                <span id="name-char-count" class="text-[11px] font-bold text-[#D5B074]/80 tabular-nums">0 / 24</span>
+              </div>
+
+              <div id="name-display-box" class="relative w-full h-12 sm:h-[52px] px-4 sm:px-5 rounded-2xl bg-[#100C08]/85 border-2 border-[#D5B074]/45 focus-within:border-[#69C200] transition-all flex items-center justify-between shadow-inner cursor-text">
+                <span class="pointer-events-none absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t-2 border-l-2 border-[#69C200]/60 rounded-tl-sm"></span>
+                <span class="pointer-events-none absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b-2 border-r-2 border-[#69C200]/60 rounded-br-sm"></span>
+
+                <input id="player-name-hidden" type="text" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Challenger Name" class="sr-only" />
+                <div class="flex items-center min-w-0 flex-1 overflow-hidden">
+                  <span id="name-display-text" class="font-display font-extrabold text-xl sm:text-2xl tracking-[0.06em] text-[#F5EFE6] truncate whitespace-pre"></span>
+                  <span id="name-placeholder" class="text-[#D5B074]/55 font-medium text-sm sm:text-base truncate">Tap keypad below or type your name...</span>
+                  <span id="name-cursor" class="inline-block w-0.5 h-6 bg-[#69C200] ml-1 rounded-full cursor-blink shrink-0 shadow-[0_0_8px_#69C200]"></span>
+                </div>
+                <button id="name-quick-clear" type="button" class="hidden ml-2 w-8 h-8 rounded-lg text-[#D5B074]/70 hover:text-white hover:bg-white/10 items-center justify-center transition-colors shrink-0 cursor-pointer" aria-label="Clear Name">
+                  <span class="inline-flex" data-icon="x"></span>
+                </button>
+              </div>
+            </div>
+
+            <div id="touch-keypad" class="bg-[#0E0B07]/75 border border-[#D5B074]/22 rounded-2xl p-2 sm:p-2.5 space-y-1.5 select-none" aria-label="On-screen QWERTY Keyboard">
+              <div class="grid grid-cols-10 gap-1 sm:gap-1.5" id="kp-row-1"></div>
+              <div class="grid grid-cols-9 gap-1 sm:gap-1.5 px-[4%]" id="kp-row-2"></div>
+              <div class="flex gap-1 sm:gap-1.5" id="kp-row-3"></div>
+              <div class="grid grid-cols-12 gap-1 sm:gap-1.5 pt-0.5">
+                <button type="button" data-key="CLEAR" class="podium-key podium-key-util col-span-3 h-10 sm:h-11 rounded-xl font-display font-bold text-xs sm:text-sm tracking-wide flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span class="inline-flex" data-icon="rotate-ccw"></span>
+                  <span>Clear</span>
+                </button>
+                <button type="button" data-key="SPACE" class="podium-key col-span-6 h-10 sm:h-11 rounded-xl font-display font-bold text-xs sm:text-sm text-[#D5B074] tracking-[0.22em] uppercase flex items-center justify-center cursor-pointer">Space</button>
+                <button type="button" data-key="BACKSPACE" class="podium-key podium-key-util col-span-3 h-10 sm:h-11 rounded-xl font-display font-bold text-xs sm:text-sm tracking-wide flex items-center justify-center gap-1.5 cursor-pointer" aria-label="Delete">
+                  <span class="inline-flex" data-icon="delete"></span>
+                  <span class="hidden sm:inline">Delete</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button id="start-quiz-btn" type="button" disabled class="btn-gmdc-green flex-1 h-12 px-6 rounded-2xl font-display font-black text-base sm:text-lg tracking-wide uppercase flex items-center justify-center gap-2.5 cursor-pointer">
+                <span class="inline-flex" data-icon="play"></span>
+                <span>Start Challenge</span>
+              </button>
+              <button id="view-leaderboard-btn" type="button" class="h-12 px-5 rounded-2xl font-display font-bold text-sm sm:text-base text-[#F5EFE6] bg-[#3A2E20]/75 hover:bg-[#52412C] border border-[#D5B074]/50 flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0">
+                <span class="inline-flex text-[#D5B074]" data-icon="trophy"></span>
+                <span>Leaderboard</span>
+                <span id="welcome-lb-badge" class="ml-0.5 px-2 py-0.5 text-[11px] font-extrabold rounded-full bg-[#D5B074] text-[#18130D] tabular-nums">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[#120E09]/70 border-t border-[#D5B074]/20 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-semibold text-[#D5B074]/90">
+            <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#69C200]"></span>50:50</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#D5B074]"></span>Change Question</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#88AFC9]"></span>Double Tap (2 Answers)</span>
+            <span class="inline-flex items-center gap-1.5 text-[#F5EFE6]/70">30s / Question</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: KBC BROADCAST QUIZ ARENA -->
+    <section id="screen-quiz" class="screen w-full" aria-label="Quiz Arena">
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_272px] gap-5 items-center">
+        <div class="space-y-4 min-w-0">
+          <div class="bronze-glass rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="quiz-player-avatar" class="w-11 h-11 rounded-full bg-gradient-to-br from-[#D5B074] to-[#756146] text-[#14100A] font-display font-black text-sm flex items-center justify-center shrink-0 ring-2 ring-[#F0D6A6]/50 shadow-md">GM</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span id="quiz-player-name" class="font-display font-extrabold text-white text-sm sm:text-base truncate max-w-[140px] sm:max-w-[210px]">Player</span>
+                  <span id="quiz-score-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#69C200]/20 text-[#92EC25] border border-[#69C200]/40 tabular-nums whitespace-nowrap">0 PTS</span>
+                </div>
+                <p class="text-[11px] text-[#D5B074] tabular-nums mt-0.5">Q<strong id="quiz-q-num" class="text-white">1</strong>/10 &bull; Elapsed: <strong id="quiz-elapsed-live" class="text-[#EED09B]">0s</strong></p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap" role="group" aria-label="Lifelines">
+              <button id="lifeline-5050" type="button" class="ll-medallion" title="Eliminate two incorrect answers">
+                <span class="font-display font-black text-sm tracking-tight text-[#F0D6A6]">50:50</span>
+                <span class="text-[9px] font-bold uppercase tracking-wider text-[#D5B074]/80 -mt-0.5">Split</span>
+              </button>
+              <button id="lifeline-change" type="button" class="ll-medallion" title="Swap for a fresh bonus question">
+                <span class="inline-flex items-center gap-1 text-[#F0D6A6] font-display font-extrabold text-xs"><span class="inline-flex" data-icon="refresh-cw"></span><span>Change</span></span>
+                <span class="text-[9px] font-bold uppercase tracking-wider text-[#D5B074]/80 -mt-0.5">Question</span>
+              </button>
+              <button id="lifeline-double" type="button" class="ll-medallion" title="Double Tap: Select up to two answers on this question!">
+                <span class="inline-flex items-center gap-1 text-[#92EC25] font-display font-extrabold text-xs"><span class="inline-flex" data-icon="layers"></span><span>2&times; Tap</span></span>
+                <span class="text-[9px] font-bold uppercase tracking-wider text-[#D5B074]/80 -mt-0.5">Double</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:hidden bronze-glass rounded-xl p-2 overflow-x-auto">
+            <div id="mobile-ladder-strip" class="flex items-center gap-1.5 min-w-max"></div>
+          </div>
+
+          <div class="flex flex-col items-center relative pt-1">
+            <div id="double-tap-banner" class="hidden mb-2.5 px-4 py-1.5 rounded-full bg-[#69C200] border-2 border-[#4e9100] text-[#101b03] text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 shadow-[0_8px_22px_rgba(105,194,0,0.45)]">
+              <span class="w-2 h-2 rounded-full bg-[#101b03] animate-pulse"></span>
+              <span id="double-tap-banner-text">Double Tap Active &bull; Pick 1st Answer</span>
+            </div>
+
+            <div id="timer-wrapper" class="relative z-10 -mb-6 w-[84px] h-[84px] sm:w-[92px] sm:h-[92px] rounded-full bg-[#3f3323] border-2 border-[#d0a76c] shadow-[0_8px_26px_rgba(63,51,35,0.42)] flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90 p-1" viewBox="0 0 80 80" aria-hidden="true">
+                <circle cx="40" cy="40" r="34" fill="#2a2116" stroke="rgba(208,167,108,0.28)" stroke-width="5.5"></circle>
+                <circle id="timer-ring" cx="40" cy="40" r="34" fill="none" stroke="#69C200" stroke-width="6" stroke-linecap="round" stroke-dasharray="213.63" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.2s linear, stroke 0.3s ease;"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                <span id="timer-text" class="font-display font-black text-2xl sm:text-[26px] text-white tabular-nums">30</span>
+                <span class="text-[9px] font-bold uppercase tracking-[0.14em] text-[#d0a76c] mt-0.5">SEC</span>
+              </div>
+            </div>
+
+            <div id="question-card" class="w-full kbc-wire-bg">
+              <div class="kbc-question-frame">
+                <div class="kbc-question-inner px-6 sm:px-10 pt-9 pb-6 sm:pt-10 sm:pb-7 text-center">
+                  <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+                    <span id="q-category-badge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#D5B074]/14 border border-[#D5B074]/35 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[#EED09B]">Category</span>
+                    <span id="q-value-badge" class="inline-flex items-center px-3 py-0.5 rounded-full bg-[#69C200]/18 border border-[#69C200]/40 text-[10px] sm:text-[11px] font-extrabold text-[#92EC25] tabular-nums">200 PTS</span>
+                    <span id="q-changed-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#88AFC9]/20 border border-[#88AFC9]/45 text-[10px] font-bold uppercase tracking-wider text-[#CBE4F6]">Changed Q</span>
+                  </div>
+                  <h2 id="question-text" class="font-display font-bold text-[#FAF6EE] text-lg sm:text-[22px] lg:text-[24px] leading-snug tracking-[-0.01em] max-w-3xl mx-auto">Loading question...</h2>
+                  <p id="q-status-caption" class="text-[11px] font-medium text-[#D5B074]/75 mt-2.5">Tap an option or press keys A–D before the countdown ends.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 pt-1"></div>
+
+          <div id="answer-feedback-box" class="hidden bronze-glass rounded-2xl p-4 sm:p-5 border-2 transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5 min-w-0">
+                <div id="feedback-icon-wrap" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-md"></div>
+                <div class="min-w-0">
+                  <p id="feedback-title" class="font-display font-black text-base sm:text-lg leading-tight text-white"></p>
+                  <p id="feedback-fact" class="text-xs sm:text-[13px] text-[#E8DECE] mt-1 leading-relaxed"></p>
+                </div>
+              </div>
+              <button id="next-question-btn" type="button" class="btn-gmdc-green h-12 px-5 rounded-xl font-display font-black text-sm uppercase tracking-wide flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                <span id="next-btn-label">Next Question</span>
+                <span class="inline-flex" data-icon="arrow-right"></span>
+              </button>
+            </div>
+            <div class="mt-3 h-1 w-full bg-white/10 rounded-full overflow-hidden">
+              <div id="auto-advance-bar" class="h-full bg-[#69C200]" style="width: 100%; transition: none;"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hidden lg:block bronze-glass rounded-3xl p-4">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#D5B074]/22">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D5B074]">Prize Ladder</p>
+              <p id="ladder-score-total" class="font-display font-black text-xl gold-text tabular-nums leading-tight mt-0.5">0 PTS</p>
+            </div>
+            <div class="text-right">
+              <span id="ladder-accuracy-chip" class="inline-block px-2.5 py-0.5 rounded-lg bg-[#69C200]/18 border border-[#69C200]/35 text-xs font-extrabold text-[#92EC25] tabular-nums">0/0</span>
+              <p class="text-[10px] text-[#D5B074]/80 mt-0.5">Correct</p>
+            </div>
+          </div>
+          <ol id="desktop-milestone-ladder" class="space-y-1.5"></ol>
+          <div class="mt-4 pt-3 border-t border-[#D5B074]/20 text-[11px] flex items-center justify-between">
+            <span class="text-[#D5B074]/80 uppercase tracking-wider font-bold">Grand Total</span>
+            <strong id="ladder-max-total" class="font-display font-black text-[#82E016] tabular-nums text-sm">10,000 PTS</strong>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: RESULT, HALL OF CHAMPIONS & LIVE LEADERBOARD -->
+    <section id="screen-result" class="screen w-full" aria-label="Results and Live Leaderboard">
+      <div class="max-w-5xl mx-auto space-y-5">
+        <div id="result-hero-card" class="bronze-glass rounded-3xl overflow-hidden">
+          <div class="h-1.5 gold-rule w-full"></div>
+          <div class="p-5 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div class="flex items-start sm:items-center gap-4">
+                <div class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl bg-gradient-to-br from-[#F0D6A6] via-[#D5B074] to-[#756146] text-[#18130D] shadow-[0_10px_28px_rgba(213,176,116,0.35)] flex items-center justify-center shrink-0">
+                  <span class="inline-flex scale-150" data-icon="award"></span>
+                </div>
+                <div>
+                  <span id="result-tier-badge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#69C200]/20 text-[#92EC25] border border-[#69C200]/40">Challenge Complete</span>
+                  <h2 class="font-display font-black text-2xl sm:text-3xl text-white tracking-tight mt-1.5">Well played, <span id="result-player-name" class="gold-text">Player</span>!</h2>
+                  <p id="result-subtitle" class="text-[#D5B074]/90 text-sm mt-0.5">Your score has been recorded on the Live Leaderboard.</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button id="result-review-toggle" type="button" class="h-12 px-4 rounded-xl bg-[#3A2E20]/80 hover:bg-[#52412C] border border-[#D5B074]/40 text-[#F5EFE6] font-display font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer">
+                  <span class="inline-flex text-[#D5B074]" data-icon="list-checks"></span><span>Review Answers</span>
+                </button>
+                <button id="play-again-btn" type="button" class="btn-gmdc-green h-12 px-6 rounded-xl font-display font-black text-sm uppercase tracking-wide inline-flex items-center gap-2 cursor-pointer">
+                  <span class="inline-flex" data-icon="rotate-ccw"></span><span>Play Again</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6">
+              <div class="rounded-2xl bg-[#120E09]/70 border border-[#D5B074]/30 p-4">
+                <div class="flex items-center gap-2 text-[11px] font-bold text-[#D5B074] uppercase tracking-wider"><span class="inline-flex text-[#F0D6A6]" data-icon="zap"></span>Final Score</div>
+                <p id="stat-score" class="font-display font-black text-2xl sm:text-3xl gold-text mt-1 tabular-nums">0</p>
+                <p id="stat-score-max" class="text-[11px] text-[#D5B074]/70 mt-0.5 tabular-nums">out of 10,000 PTS</p>
+              </div>
+              <div class="rounded-2xl bg-[#69C200]/10 border border-[#69C200]/35 p-4">
+                <div class="flex items-center gap-2 text-[11px] font-bold text-[#92EC25] uppercase tracking-wider"><span class="inline-flex" data-icon="target"></span>Accuracy</div>
+                <p id="stat-accuracy" class="font-display font-black text-2xl sm:text-3xl text-[#82E016] mt-1 tabular-nums">0%</p>
+                <p id="stat-correct-count" class="text-[11px] text-[#92EC25]/75 mt-0.5 tabular-nums">0 of 10 correct</p>
+              </div>
+              <div class="rounded-2xl bg-[#120E09]/70 border border-[#D5B074]/30 p-4">
+                <div class="flex items-center gap-2 text-[11px] font-bold text-[#D5B074] uppercase tracking-wider"><span class="inline-flex text-[#88AFC9]" data-icon="clock"></span>Total Time</div>
+                <p id="stat-time" class="font-display font-black text-2xl sm:text-3xl text-white mt-1 tabular-nums">0s</p>
+                <p id="stat-rank-summary" class="text-[11px] text-[#D5B074]/70 mt-0.5 tabular-nums">Rank #—</p>
+              </div>
+              <div class="rounded-2xl bg-[#120E09]/70 border border-[#D5B074]/30 p-4">
+                <div class="flex items-center gap-2 text-[11px] font-bold text-[#D5B074] uppercase tracking-wider"><span class="inline-flex text-[#D5B074]" data-icon="shield"></span>Lifelines Used</div>
+                <p id="stat-lifelines-count" class="font-display font-black text-2xl sm:text-3xl text-white mt-1 tabular-nums">0 / 3</p>
+                <p id="stat-lifelines-list" class="text-[11px] text-[#D5B074]/75 mt-0.5 truncate">None used</p>
+              </div>
+            </div>
+
+            <div id="answer-review-panel" class="hidden mt-6 pt-5 border-t border-[#D5B074]/22">
+              <h3 class="font-display font-bold text-xs uppercase tracking-[0.16em] text-[#D5B074] mb-3">Answer Review</h3>
+              <div id="answer-review-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="top-podium-card" class="hidden bronze-glass rounded-3xl p-5 sm:p-6">
+          <p class="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-[#D5B074] mb-4">Hall of Champions</p>
+          <div id="top-podium-grid" class="grid grid-cols-3 gap-2 sm:gap-5 items-end max-w-2xl mx-auto"></div>
+        </div>
+
+        <div class="bronze-glass rounded-3xl overflow-hidden">
+          <div class="px-5 sm:px-7 py-4 border-b border-[#D5B074]/22 flex flex-wrap items-center justify-between gap-3 bg-[#14100B]/60">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#D5B074] to-[#756146] text-[#14100B] flex items-center justify-center shrink-0"><span class="inline-flex" data-icon="trophy"></span></div>
+              <div>
+                <h3 class="font-display font-black text-lg sm:text-xl text-white leading-tight">Live Leaderboard</h3>
+                <p class="text-xs text-[#D5B074]/85">Ranked by highest score &bull; Fastest total time breaks ties</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="lb-back-welcome-btn" type="button" class="hidden btn-gmdc-green h-10 px-4 rounded-xl font-display font-black text-xs sm:text-sm uppercase tracking-wide inline-flex items-center gap-1.5 cursor-pointer">
+                <span class="inline-flex" data-icon="play"></span><span>Play Now</span>
+              </button>
+              <span class="px-3 py-1.5 rounded-full bg-[#2B2217] border border-[#D5B074]/35 text-xs font-bold text-[#F0D6A6] tabular-nums"><span id="lb-total-entries">0 Entries</span></span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#D5B074]/20 bg-[#100C08]/55 text-[11px] font-bold uppercase tracking-wider text-[#D5B074]">
+                  <th class="py-3.5 px-4 sm:px-6 w-16">Rank</th>
+                  <th class="py-3.5 px-4">Player</th>
+                  <th class="py-3.5 px-4 text-right">Score</th>
+                  <th class="py-3.5 px-4 text-center hidden sm:table-cell">Accuracy</th>
+                  <th class="py-3.5 px-4 text-right">Time</th>
+                  <th class="py-3.5 px-4 hidden md:table-cell">Lifelines</th>
+                  <th class="py-3.5 px-4 sm:px-6 text-right hidden lg:table-cell">Played At</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-tbody" class="divide-y divide-[#D5B074]/12 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="leaderboard-empty" class="hidden py-14 px-6 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#2B2217] border border-[#D5B074]/30 text-[#D5B074] flex items-center justify-center mb-3"><span class="inline-flex scale-125" data-icon="trophy"></span></div>
+            <p class="font-display font-bold text-white text-base">No challengers recorded yet</p>
+            <p class="text-[#D5B074]/80 text-sm mt-1 max-w-sm mx-auto">Be the first to conquer the GMDC Mineral &amp; Energy Challenge!</p>
+            <button id="lb-empty-play-btn" type="button" class="btn-gmdc-green mt-5 h-11 px-6 rounded-xl font-display font-black text-sm uppercase tracking-wide inline-flex items-center gap-2 cursor-pointer">
+              <span class="inline-flex" data-icon="play"></span><span>Start Challenge</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 py-3.5 px-4 text-center text-[11px] text-[#D5B074]/75 border-t border-[#D5B074]/12 mt-auto">
+    <p>
+      <span id="secret-footer-trigger" class="select-none cursor-default">Gujarat Mineral Development Corporation Ltd.</span>
+      (&ldquo;Khanij Bhavan&rdquo;, Vastrapur, Ahmedabad) &bull;
+      <a href="https://www.gmdcltd.com" target="_blank" rel="noopener noreferrer" class="font-bold text-[#fff3dc] hover:text-white underline underline-offset-2">gmdcltd.com</a>
+    </p>
+  </footer>
+
+  <!-- EXIT CONFIRMATION MODAL -->
+  <div id="confirm-home-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="modal-card bronze-glass rounded-3xl w-full max-w-sm p-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-[#D5B074]/20 border border-[#D5B074]/40 text-[#F0D6A6] flex items-center justify-center mx-auto mb-3"><span class="inline-flex" data-icon="alert-triangle"></span></div>
+      <h3 class="font-display font-extrabold text-lg text-white">Exit Current Challenge?</h3>
+      <p class="text-sm text-[#D5B074]/85 mt-1">Your current progress will not be saved to the leaderboard.</p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button id="confirm-home-cancel" type="button" class="h-11 rounded-xl bg-[#3A2E20] hover:bg-[#52412C] border border-[#D5B074]/40 text-white font-display font-bold text-sm cursor-pointer">Keep Playing</button>
+        <button id="confirm-home-proceed" type="button" class="h-11 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-sm cursor-pointer">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN ORGANIZER PANEL (Ctrl+Shift+A | #admin | 5 taps on footer name) -->
+  <div id="admin-drawer" class="drawer-backdrop fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex justify-end" role="dialog" aria-modal="true" aria-labelledby="admin-drawer-title">
+    <div class="drawer-panel bg-[#F7F2EA] text-[#241C13] w-full max-w-md h-full shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-[#18130D] text-white flex items-center justify-between shrink-0 border-b border-[#D5B074]/40">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#69C200]/20 border border-[#69C200]/45 text-[#82E016] flex items-center justify-center"><span class="inline-flex" data-icon="shield"></span></div>
+          <div>
+            <h3 id="admin-drawer-title" class="font-display font-extrabold text-base leading-tight">Organizer Panel</h3>
+            <p class="text-[11px] text-[#D5B074]">Leaderboard Reports &amp; Data Control</p>
+          </div>
+        </div>
+        <button id="admin-close-btn" type="button" class="w-9 h-9 rounded-xl hover:bg-white/10 flex items-center justify-center text-[#D5B074] hover:text-white cursor-pointer" aria-label="Close"><span class="inline-flex" data-icon="x"></span></button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-6">
+        <div id="admin-lock-view" class="py-5">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-[#EFE6D8] border border-[#D5B074]/50 text-[#756146] flex items-center justify-center mb-4"><span class="inline-flex scale-125" data-icon="lock"></span></div>
+          <h4 class="font-display font-extrabold text-xl text-[#241C13] text-center">Restricted Organizer Access</h4>
+          <p class="text-sm text-[#756146] text-center mt-1 mb-6">Sign in with your Organizer ID &amp; Password configured in <code>data/config.js</code>.</p>
+
+          <form id="admin-login-form" class="space-y-3" autocomplete="off">
+            <div>
+              <label for="admin-id-input" class="block text-[11px] font-bold uppercase tracking-wider text-[#756146] mb-1">Organizer ID</label>
+              <input id="admin-id-input" type="text" placeholder="Enter Organizer ID" class="w-full h-12 px-4 rounded-xl bg-white border-2 border-[#D5B074]/50 focus:border-[#69C200] outline-none text-sm font-semibold text-[#241C13] transition-all" />
+            </div>
+            <div>
+              <label for="admin-password-input" class="block text-[11px] font-bold uppercase tracking-wider text-[#756146] mb-1">Password</label>
+              <div class="relative">
+                <input id="admin-password-input" type="password" placeholder="Enter Password" class="w-full h-12 pl-4 pr-11 rounded-xl bg-white border-2 border-[#D5B074]/50 focus:border-[#69C200] outline-none text-sm font-semibold text-[#241C13] transition-all" />
+                <button id="admin-pw-toggle" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[#756146] hover:text-[#241C13] flex items-center justify-center cursor-pointer" aria-label="Show or hide password"><span class="inline-flex" data-icon="eye"></span></button>
+              </div>
+            </div>
+            <p id="admin-pw-error" class="hidden text-xs font-semibold text-rose-600 px-1">Invalid Organizer ID or Password.</p>
+            <button type="submit" class="w-full h-12 rounded-xl bg-[#241C13] hover:bg-[#3A2E20] text-[#F5EFE6] font-display font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2">
+              <span class="inline-flex text-[#D5B074]" data-icon="unlock"></span><span>Unlock Panel</span>
+            </button>
+          </form>
+        </div>
+
+        <div id="admin-unlocked-view" class="hidden space-y-5">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-white border border-[#D5B074]/40"><p class="text-[11px] font-bold uppercase tracking-wider text-[#756146]">Participants</p><p id="admin-stat-count" class="font-display font-extrabold text-2xl text-[#241C13] tabular-nums mt-0.5">0</p></div>
+            <div class="p-3.5 rounded-2xl bg-[#EBF9D9] border border-[#69C200]/45"><p class="text-[11px] font-bold uppercase tracking-wider text-[#4C8E00]">High Score</p><p id="admin-stat-high" class="font-display font-extrabold text-2xl text-[#3F7600] tabular-nums mt-0.5">0</p></div>
+            <div class="p-3.5 rounded-2xl bg-[#FBF3E4] border border-[#D5B074]/55"><p class="text-[11px] font-bold uppercase tracking-wider text-[#756146]">Avg Score</p><p id="admin-stat-avg" class="font-display font-extrabold text-2xl text-[#5E4A2D] tabular-nums mt-0.5">0</p></div>
+            <div class="p-3.5 rounded-2xl bg-white border border-[#D5B074]/40"><p class="text-[11px] font-bold uppercase tracking-wider text-[#756146]">Avg Time</p><p id="admin-stat-avgtime" class="font-display font-extrabold text-2xl text-[#241C13] tabular-nums mt-0.5">0s</p></div>
+          </div>
+
+          <div class="space-y-2.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#756146]">Export Reports</p>
+            <button id="export-xlsx-btn" type="button" class="w-full h-12 px-4 rounded-xl bg-[#69C200] hover:bg-[#5BA900] text-[#0E1803] font-display font-extrabold text-sm flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"><span class="inline-flex" data-icon="file-spreadsheet"></span><span>Download Excel (.xlsx)</span></button>
+            <button id="export-csv-btn" type="button" class="w-full h-11 px-4 rounded-xl bg-white border border-[#D5B074]/55 hover:border-[#241C13] text-[#241C13] font-display font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"><span class="inline-flex" data-icon="download"></span><span>Download CSV Backup</span></button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-[#756146]">Stored Records</p>
+              <button id="admin-seed-demo-btn" type="button" class="text-[11px] font-bold text-[#5E4A2D] hover:text-[#241C13] underline underline-offset-2 cursor-pointer">+ Load 5 Demo Entries</button>
+            </div>
+            <div id="admin-records-preview" class="rounded-2xl border border-[#D5B074]/40 bg-white divide-y divide-[#EFE6D8] max-h-56 overflow-y-auto"></div>
+          </div>
+
+          <div class="pt-4 border-t border-[#D5B074]/35 space-y-2.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Danger Zone</p>
+            <button id="clear-data-btn" type="button" class="w-full h-11 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-display font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"><span class="inline-flex" data-icon="trash-2"></span><span id="clear-data-label">Clear All Leaderboard Entries</span></button>
+            <p id="clear-confirm-hint" class="hidden text-[11px] font-semibold text-rose-600 text-center">Click once more within 5 seconds to permanently delete all stored entries.</p>
+            <button id="admin-lock-btn" type="button" class="w-full h-10 rounded-xl text-xs font-semibold text-[#756146] hover:text-[#241C13] hover:bg-[#EFE6D8] transition-colors cursor-pointer">Lock Organizer Panel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULAR SCRIPTS (Exact load order — works offline via file:// with zero build step!) -->
+  <script src="data/config.js"></script>
+  <script src="data/questions.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
