@@ -20,6 +20,7 @@ window.GMDC_CONFIG = {
   // -------------------------------------------------------------------
   // 2. GAMEPLAY SETTINGS
   // -------------------------------------------------------------------
+  defaultLanguage: 'en',      // 'en' (English) or 'gu' (ગુજરાતી)
   questionTimeSeconds: 30,    // Countdown timer per question (seconds)
   maxNameLength: 24,          // Max characters allowed for player name
   autoAdvanceMs: 6200,        // Auto-advance after showing fact (ms)
@@ -35,7 +36,8 @@ window.GMDC_CONFIG = {
   // -------------------------------------------------------------------
   storageKeys: {
     leaderboard: 'gmdc_kbc_leaderboard_v1',
-    muted: 'gmdc_kbc_muted_v1'
+    muted: 'gmdc_kbc_muted_v1',
+    language: 'gmdc_kbc_lang_v1'
   },
 
   // -------------------------------------------------------------------

@@ -45,12 +45,12 @@ window.GMDCStorage = (() => {
 
   function exportCSV(sorted) {
     if (!sorted.length) return false;
-    const headers = ['Rank', 'Player Name', 'Score (PTS)', 'Correct', 'Total', 'Accuracy (%)', 'Time (Sec)', 'Time Formatted', 'Lifelines Used', 'Lifelines Detail', 'Recorded At'];
+    const headers = ['Rank', 'Player Name', 'Language', 'Score (PTS)', 'Correct', 'Total', 'Accuracy (%)', 'Time (Sec)', 'Time Formatted', 'Lifelines Used', 'Lifelines Detail', 'Recorded At'];
     const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [headers.map(esc).join(',')];
     sorted.forEach((r, idx) => {
       lines.push([
-        idx + 1, r.name, r.score, r.correct, r.total || 10, r.accuracy,
+        idx + 1, r.name, (r.lang || 'EN').toUpperCase(), r.score, r.correct, r.total || 10, r.accuracy,
         r.timeSec, formatTime(r.timeSec), r.lifelinesUsed ?? 0,
         r.lifelinesDetail || 'None', r.timestamp ? new Date(r.timestamp).toLocaleString('en-IN') : ''
       ].map(esc).join(','));
@@ -75,6 +75,7 @@ window.GMDCStorage = (() => {
       const rows = sorted.map((r, idx) => ({
         'Rank': idx + 1,
         'Player Name': r.name,
+        'Language': (r.lang || 'EN').toUpperCase(),
         'Score (PTS)': r.score,
         'Correct Answers': r.correct,
         'Total Questions': r.total || 10,
@@ -88,7 +89,7 @@ window.GMDCStorage = (() => {
       const wb = window.XLSX.utils.book_new();
       const ws = window.XLSX.utils.json_to_sheet(rows);
       ws['!cols'] = [
-        { wch: 6 }, { wch: 24 }, { wch: 13 }, { wch: 16 }, { wch: 15 },
+        { wch: 6 }, { wch: 24 }, { wch: 10 }, { wch: 13 }, { wch: 16 }, { wch: 15 },
         { wch: 14 }, { wch: 16 }, { wch: 15 }, { wch: 18 }, { wch: 30 }, { wch: 22 }
       ];
       window.XLSX.utils.book_append_sheet(wb, ws, 'Leaderboard');

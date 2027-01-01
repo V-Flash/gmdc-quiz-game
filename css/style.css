@@ -34,7 +34,7 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  font-family: 'Roboto', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Roboto', 'Noto Sans Gujarati', 'Plus Jakarta Sans', system-ui, sans-serif;
   background-color: var(--gmdc-paper);
   color: var(--gmdc-bronze-dark);
   overflow-x: hidden;
@@ -52,7 +52,7 @@ img, a, svg {
 }
 
 .font-display {
-  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Outfit', 'Noto Sans Gujarati', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 /* =====================================================================
@@ -69,15 +69,60 @@ img, a, svg {
   background-attachment: fixed;
 }
 
-/* Soft translucent #d0a76c / #756145 / #69C200 wave ribbon at bottom */
+/* Full-width (100%) translucent #d0a76c / #756145 / #69C200 wave ribbon */
 .earth-waves {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
+  width: 100%;
+  min-width: 100%;
   height: 185px;
+  display: block;
   pointer-events: none;
   z-index: 0;
+}
+
+/* Language Switcher (English / ગુજરાતી) */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(25, 19, 13, 0.58);
+  border: 1.5px solid rgba(208, 167, 108, 0.72);
+  gap: 2px;
+}
+.lang-btn {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #f5ebd9;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+.lang-btn:hover:not(.is-active) {
+  color: #ffffff;
+  background: rgba(208, 167, 108, 0.22);
+}
+.lang-btn.is-active {
+  background: #69C200;
+  color: #101b03;
+  box-shadow: 0 2px 10px rgba(105, 194, 0, 0.42);
+}
+.lang-switch-hero {
+  background: rgba(117, 97, 69, 0.94);
+  border: 1.5px solid #d0a76c;
+  box-shadow: 0 6px 18px -6px rgba(63, 51, 35, 0.35);
+}
+.lang-switch-hero .lang-btn {
+  padding: 6px 18px;
+  font-size: 13px;
 }
 
 /* Remove old dark spotlight cones for clean daylight contour look */
